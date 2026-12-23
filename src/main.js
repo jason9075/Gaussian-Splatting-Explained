@@ -1,7 +1,12 @@
 import katex from 'katex';
+import { t } from './lib/i18n.js';
+import { initOverviewDemo } from './demos/OverviewDemo.js';
 import { initGaussianKernelDemo } from './demos/GaussianKernel.js';
 import { initProjectionDemo } from './demos/ProjectionDemo.js';
-import { initSortingDemo } from './demos/SortingDemo.js';
+import { initTileDemo } from './demos/TileDemo.js';
+import { initBlendingDemo } from './demos/BlendingDemo.js';
+import { initTrainingDemo } from './demos/TrainingDemo.js';
+import { initDensityCards } from './demos/DensityCards.js';
 import { initColmapDemo } from './demos/ColmapDemo.js';
 import { initSHDemo } from './demos/SphericalHarmonicsDemo.js';
 import { initMeshExtractionDemo } from './demos/MeshExtractionDemo.js';
@@ -77,29 +82,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Lazy Demo Initialization via IntersectionObserver ---
     const demoInits = {
+        'intro-demo':      initOverviewDemo,
         'colmap-demo':     initColmapDemo,
         'kernel-demo':     initGaussianKernelDemo,
         'projection-demo': initProjectionDemo,
-        'sorting-demo':    initSortingDemo,
+        'tile-demo':       initTileDemo,
+        'blending-demo':   initBlendingDemo,
+        'density-cards':   initDensityCards,
+        'training-demo':   initTrainingDemo,
         'sh-demo':         initSHDemo,
         'mesh-demo':       initMeshExtractionDemo,
     };
 
     const demoHandles = {};
 
+    // A demo that cannot start (for example without WebGL) must not take the page down.
+    const startDemo = (id) => {
+        try {
+            return demoInits[id](id);
+        } catch (error) {
+            console.error(`Demo "${id}" failed to start`, error);
+            document.getElementById(id).innerHTML = `<p class="demo-error">${t('This demo needs WebGL 2, which is not available in this browser.', '這個展示需要 WebGL 2，但目前的瀏覽器無法使用。')}</p>`;
+            return { start() {}, stop() {} };
+        }
+    };
+
     const demoObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             const id = entry.target.id;
             if (entry.isIntersecting) {
                 if (!demoHandles[id]) {
-                    demoHandles[id] = demoInits[id](id);
+                    demoHandles[id] = startDemo(id);
                 }
                 demoHandles[id]?.start();
             } else {
                 demoHandles[id]?.stop();
             }
         });
-    }, { threshold: 0.1 });
+    }, { rootMargin: '150px 0px' });
 
     Object.keys(demoInits).forEach(id => {
         const el = document.getElementById(id);

@@ -12,14 +12,17 @@ An interactive, visual, and highly accessible tutorial designed to explain the c
 
 ## ✨ Features
 
-Instead of static images and equations, this tutorial uses real-time **Three.js** widgets to visualize every step of the 3DGS pipeline:
+Every demo runs the actual algorithm in the browser instead of playing a canned animation. One subject, a rubber duck on a checkered pedestal, is followed through the whole pipeline:
 
-1. **Initialization (SfM)**: Visualize how sparse point clouds are triangulated from multiple cameras (COLMAP).
-2. **The Anatomy of a Gaussian**: Interact with sliders to manipulate the Scale ($\Sigma$) and Rotation ($R$) of a 3D kernel.
-3. **Spherical Harmonics (SH)**: Orbit around a custom shader object to see how 3DGS handles view-dependent highlights and reflections.
-4. **Splat Projection**: Watch a 3D ellipsoid flatten into a 2D splat onto the image plane.
-5. **Tile-Based Rasterization**: A depth-sorting demo that breaks down the Alpha Blending (Radiance Field) equation step by step.
-6. **The Optimization Loop**: Pure CSS diagrams explaining Adaptive Density Control (Clone vs. Split).
+1. **Points, ellipsoids, splats**: The same 14,000 Gaussians drawn three ways by a small real-time splat renderer.
+2. **Initialization (SfM)**: Photos, feature detection, ray triangulation from noisy pixels, and the sparse cloud that results.
+3. **The Anatomy of a Gaussian**: Build $\Sigma = RSS^TR^T$ step by step, then edit $\Sigma$ directly and see it stop being a valid ellipsoid.
+4. **Spherical Harmonics (SH)**: Degrees 0 to 3 fitted to a glossy material, compared with the target from every side.
+5. **Splat Projection**: Samples fly along their rays onto the image plane, next to the ellipse predicted by $\Sigma' = JW\Sigma W^TJ^T$.
+6. **Tile-Based Rasterization**: Binning, per-tile depth sorting and blending, with the number of evaluations saved.
+7. **Alpha Blending**: Drag Gaussians along the ray of one pixel and watch transmittance and colour change.
+8. **Live Training**: Gradient descent with clone / split / prune on 2D Gaussians, with density control on or off.
+9. **Mesh Extraction**: Depth maps, TSDF fusion, zero crossing and Marching Cubes.
 
 ## 🚀 Getting Started
 

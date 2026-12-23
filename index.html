@@ -64,6 +64,9 @@
                 <li><strong>The Solution</strong>: Represent the scene as a collection of millions of semi-transparent 3D Gaussian kernels.</li>
                 <li><strong>The Intuition</strong>: Imagine "painting" a scene with fuzzy, translucent stickers that have specific shapes, colors, and orientations.</li>
             </ul>
+
+            <p>Here is one set of Gaussians drawn three ways. Drag to rotate, and change the count to see how many it takes.</p>
+            <div id="intro-demo" class="demo"></div>
         </section>
 
         <section id="colmap-sfm">
@@ -81,9 +84,7 @@
                 <p style="margin-bottom: 0; font-size: 0.95rem;"><strong>The 3DGS Advantage ("Splatting"):</strong> This is why we don't just stop at point clouds. 3DGS uses these sparse points as "seeds" and physically expands (splats) them into overlapping, fuzzy volumetric ellipsoids. Through optimization, it <em>grows</em> them into a dense, gapless, and continuous scene.</p>
             </div>
             
-            <div id="colmap-demo" class="demo-viewport">
-                <!-- Colmap SfM visualization here -->
-            </div>
+            <div id="colmap-demo" class="demo"></div>
         </section>
 
         <section id="mathematics">
@@ -123,26 +124,8 @@
             <p>Instead, we decompose the covariance into <strong>Scaling (S)</strong> and <strong>Rotation (R, via Quaternions)</strong>. This parametrization allows the optimizer to move freely in space while ensuring the resulting matrix always lands in the valid positive-definite subset:</p>
             <div class="math-block" id="math-covariance"></div>
             
-            <div id="kernel-demo" class="demo-viewport">
-                <!-- Three.js Canvas will be here -->
-                <div class="controls">
-                    <div class="control-item">
-                        <label>Scale X</label>
-                        <input type="range" id="scale-x" min="0.1" max="3" step="0.1" value="1.5">
-                    </div>
-                    <div class="control-item">
-                        <label>Scale Y</label>
-                        <input type="range" id="scale-y" min="0.1" max="3" step="0.1" value="0.8">
-                    </div>
-                    <div class="control-item">
-                        <label>Rotation</label>
-                        <input type="range" id="rotation-z" min="0" max="6.28" step="0.1" value="0.5">
-                    </div>
-                </div>
-            </div>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: -1rem; margin-bottom: 1.5rem;">
-                * Note: This demo rotates on a single axis for simplicity. 3DGS uses <strong>Quaternions</strong> (w, x, y, z) to represent and optimize full 3D rotation.
-            </p>
+            <div id="kernel-demo" class="demo"></div>
+            <p class="demo-note">Two angles control the rotation here for simplicity. 3DGS uses <strong>Quaternions</strong> (w, x, y, z) to represent and optimize full 3D rotation.</p>
             <blockquote>Note: This ensures the matrix remains <strong>Positive Definite</strong> (non-degenerate) during optimization.</blockquote>
 
             <h3 id="sh-color">3.2 View-Dependent Color (Spherical Harmonics)</h3>
@@ -152,9 +135,8 @@
             
             <p><strong>The Intuition</strong>: Imagine each Gaussian "sticker" is covered in a holographic material. As you walk around it, the color shifts and glitters based on your perspective.</p>
 
-            <div id="sh-demo" class="demo-viewport">
-                <!-- Spherical Harmonics visualization here -->
-            </div>
+            <div id="sh-demo" class="demo"></div>
+            <p class="demo-note">Each dot on the globe is a viewing direction and the colour seen from there. The Gaussian in the middle shows only one colour at a time: the dot that the viewer’s line of sight passes through.</p>
         </section>
 
         <section id="algorithm">
@@ -164,18 +146,19 @@
             <p>How a 3D ellipsoid becomes a 2D "splat" on the screen.</p>
             <div class="math-block" id="math-projection"></div>
             
-            <div id="projection-demo" class="demo-viewport">
-                <!-- Projection visualization here -->
-            </div>
+            <div id="projection-demo" class="demo"></div>
             
             <h3>B. Fast Tile-Based Rasterization</h3>
             <p>This is the magic that enables real-time performance. Unlike NeRF's expensive per-ray MLP queries, 3DGS uses a high-speed tile-based rasterization pipeline on the GPU:</p>
             <ol style="margin-bottom: 2rem; display: flex; flex-direction: column; gap: 1rem;">
                 <li><strong>Instancing & Culling</strong>: The screen is divided into 16x16 <strong>Tiles</strong>. Each Gaussian identifies which tiles it touches and creates an "instance" for each, allowing parallel processing.</li>
-                <li><strong>Radix Sort</strong>: Within each tile, the relevant Gaussians are **sorted by depth**. This precise ordering is the prerequisite for correct alpha blending.</li>
+                <li><strong>Radix Sort</strong>: Within each tile, the relevant Gaussians are <strong>sorted by depth</strong>. This precise ordering is the prerequisite for correct alpha blending.</li>
                 <li><strong>Parallel Alpha Blending</strong>: For every pixel in the tile, we traverse the sorted list and compute the final color using the <strong>Volume Rendering Equation</strong>:</li>
             </ol>
-            
+
+            <div id="tile-demo" class="demo"></div>
+            <p class="demo-note">Only 900 Gaussians and a small image, to keep it readable. The steps are the same as in the real GPU implementation.</p>
+
             <div style="background: var(--nord2); padding: 1.5rem; border-radius: 12px; margin: 1.5rem 0;">
                 <h4 style="margin-top: 0; color: var(--accent-blue);">The Physics of Blending</h4>
                 <div class="math-block" id="math-alpha"></div>
@@ -184,16 +167,7 @@
                 </p>
             </div>
 
-            <!-- Added Sorting Demo -->
-            <div id="sorting-demo" class="demo-viewport">
-                <div class="controls">
-                    <div class="control-item">
-                        <label>Render Step (Back to Front)</label>
-                        <input type="range" id="render-step" min="0" max="5" step="1" value="5">
-                    </div>
-                    <p style="margin-top: 8px; margin-bottom: 0px; font-size: 0.8rem;" id="step-label">All splats rendered</p>
-                </div>
-            </div>
+            <div id="blending-demo" class="demo"></div>
         </section>
 
         <section id="optimization">
@@ -208,17 +182,10 @@
             <h3>B. Adaptive Density Control (Densification)</h3>
             <p>This is the core contribution of the 3DGS paper. While optimizing the shape and color of Gaussians, the algorithm also decides to add or remove them based on necessity:</p>
             
-            <div class="diagram-container">
+            <div class="diagram-container" id="density-cards">
                 <div class="diagram-card">
                     <h4>Clone (Under-reconstruction)</h4>
-                    <div class="diagram-visual">
-                        <div class="blob-shape blob-small"></div>
-                        <div class="arrow">→</div>
-                        <div style="display: flex; gap: 4px;">
-                            <div class="blob-shape blob-small"></div>
-                            <div class="blob-shape blob-small"></div>
-                        </div>
-                    </div>
+                    <div class="diagram-visual" data-scene="clone"></div>
                     <div class="diagram-desc">
                         When a Gaussian is <strong>too small</strong> but covers an area of high error.<br>We <strong>clone</strong> it and move it slightly precisely in the direction of the error gradient to fill the gap.
                     </div>
@@ -226,22 +193,28 @@
 
                 <div class="diagram-card">
                     <h4>Split (Over-reconstruction)</h4>
-                    <div class="diagram-visual">
-                        <div class="blob-shape blob-large"></div>
-                        <div class="arrow">→</div>
-                        <div style="display: flex; gap: 8px; align-items: center;">
-                            <div class="blob-shape blob-medium"></div>
-                            <div class="blob-shape blob-medium"></div>
-                        </div>
-                    </div>
+                    <div class="diagram-visual" data-scene="split"></div>
                     <div class="diagram-desc">
                         When a Gaussian is <strong>too large</strong> and blurring high-frequency details.<br>We <strong>split</strong> it into two smaller Gaussians (scaling them down by 1.6x) to capture sharper features.
+                    </div>
+                </div>
+
+                <div class="diagram-card">
+                    <h4>Prune (Clean-up)</h4>
+                    <div class="diagram-visual" data-scene="prune"></div>
+                    <div class="diagram-desc">
+                        When a Gaussian is <strong>almost transparent</strong> or has grown far too large.<br>We <strong>prune</strong> it, which keeps rendering fast and files small.
                     </div>
                 </div>
             </div>
             
             <h3>C. Pruning</h3>
             <p>Periodically, the algorithm cleans up the scene by removing Gaussians that are basically transparent (Opacity α drops near zero) or those that have become unreasonably large and are "leaking" into empty space. This keeps the rendering fast and the file size manageable.</p>
+
+            <h3>D. Watch It Train</h3>
+            <p>This training run happens live in your browser: gradient descent plus density control, fitting one photo from a handful of sparse seeds.</p>
+            <div id="training-demo" class="demo"></div>
+            <p class="demo-note">This is a 2D version with one photo and an L1-style loss, so that it can run in a browser. Real 3DGS trains 3D Gaussians on many photos and adds D-SSIM, but the parameter updates and density control follow the same logic.</p>
         </section>
 
         <section id="comparison">
@@ -324,9 +297,8 @@
                 <p style="font-size: 0.9rem;">Modern engines like <strong>nvblox</strong> can show the TSDF field in real-time, but they do so using <strong>Ray Casting</strong> (tracing a ray through the voxels until it hits a zero-crossing). This is only for display—extracting the actual geometry for other tools still requires <strong>Marching Cubes</strong>.</p>
             </div>
 
-            <div id="mesh-demo" class="demo-viewport">
-                <!-- Voxel Slice and MC visualization here -->
-            </div>
+            <div id="mesh-demo" class="demo"></div>
+            <p class="demo-note">The depth maps here are computed from the duck’s geometry with noise added, standing in for depth rendered from Gaussians. TSDF fusion and Marching Cubes then run for real.</p>
         </section>
 
         <footer>

@@ -63,6 +63,9 @@
                 <li><strong>解決方案</strong>：將場景表示為數百萬個半透明的「3D 高斯核 (Gaussian Kernels)」。</li>
                 <li><strong>直覺理解</strong>：想像用一堆模糊、半透明的「貼紙」來畫畫，每張貼紙都有特定的形狀、顏色和朝向。</li>
             </ul>
+
+            <p>下面是同一批高斯的三種畫法。拖曳可以旋轉，也可以調整數量，看看要多少個才夠。</p>
+            <div id="intro-demo" class="demo"></div>
         </section>
 
         <section id="colmap-sfm">
@@ -80,9 +83,7 @@
                 <p style="margin-bottom: 0; font-size: 0.95rem;"><strong>3DGS 的優勢：</strong> 我們並不只停留在點雲。3DGS 將這些稀疏點作為「種子」，並將它們物理性地擴張（Splat）成重疊的、模糊的體積橢圓球。透過最佳化，讓它們「生長」成一個密集且連續的場景。</p>
             </div>
             
-            <div id="colmap-demo" class="demo-viewport">
-                <!-- Colmap SfM 視覺化 -->
-            </div>
+            <div id="colmap-demo" class="demo"></div>
         </section>
 
         <section id="mathematics">
@@ -122,25 +123,8 @@
             <p>因此，我們將共變異數拆解為<strong>縮放 (S)</strong> 與<strong>旋轉 (R，透過四元數)</strong>。這種參數化方式允許最佳化器在空間中自由移動，同時保證產出的矩陣永遠落在有效的正定子集內：</p>
             <div class="math-block" id="math-covariance"></div>
             
-            <div id="kernel-demo" class="demo-viewport">
-                <div class="controls">
-                    <div class="control-item">
-                        <label>縮放 X</label>
-                        <input type="range" id="scale-x" min="0.1" max="3" step="0.1" value="1.5">
-                    </div>
-                    <div class="control-item">
-                        <label>縮放 Y</label>
-                        <input type="range" id="scale-y" min="0.1" max="3" step="0.1" value="0.8">
-                    </div>
-                    <div class="control-item">
-                        <label>旋轉</label>
-                        <input type="range" id="rotation-z" min="0" max="6.28" step="0.1" value="0.5">
-                    </div>
-                </div>
-            </div>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: -1rem; margin-bottom: 1.5rem;">
-                * 註：在本展示中，為求簡潔，我們僅呈現單一軸向的旋轉。在實際的 3DGS 中，會使用<strong>四元數 (Quaternions)</strong> 來表示與最佳化完整的三維旋轉。
-            </p>
+            <div id="kernel-demo" class="demo"></div>
+            <p class="demo-note">為求簡潔，這裡用兩個角度控制旋轉。實際的 3DGS 使用<strong>四元數 (Quaternions)</strong> 來表示與最佳化完整的三維旋轉。</p>
             <blockquote>註：這能確保矩陣在最佳化過程中始終保持<strong>正定</strong>（非退化狀態）。</blockquote>
 
             <h3 id="sh-color">3.2 視角相關顏色 (球面諧波)</h3>
@@ -150,9 +134,8 @@
             
             <p><strong>直覺理解</strong>：想像每個高斯球「貼紙」都覆蓋了一層雷射防偽材質。當你繞著它走動，顏色會隨你的視角而閃爍變化。</p>
 
-            <div id="sh-demo" class="demo-viewport">
-                <!-- Spherical Harmonics 視覺化 -->
-            </div>
+            <div id="sh-demo" class="demo"></div>
+            <p class="demo-note">球面上的每個點代表一個觀看方向，以及從那裡看到的顏色。中間的高斯一次只會顯示一種顏色：觀察者視線穿過的那一點。</p>
         </section>
 
         <section id="algorithm">
@@ -162,9 +145,7 @@
             <p>3D 的橢圓球是如何變成螢幕上的 2D 「噴濺」畫像。</p>
             <div class="math-block" id="math-projection"></div>
             
-            <div id="projection-demo" class="demo-viewport">
-                <!-- 投影視覺化 -->
-            </div>
+            <div id="projection-demo" class="demo"></div>
 
             <h3>B. 快速分塊光柵化 (Tile-Based Rasterization)</h3>
             <p>這是實現即時渲染的魔力所在。不同於 NeRF 昂貴的逐射線 MLP 查詢，3DGS 在 GPU 上使用了極速的分塊光柵化管線：</p>
@@ -173,7 +154,10 @@
                 <li><strong>基數排序 (Radix Sort)</strong>：在每個 Tile 內部，該區域內的所有高斯球會依照<strong>深度進行排序</strong>。這種精確的順序是後續 Alpha 混合能呈現正確前後關係的前提。</li>
                 <li><strong>平行 Alpha 混合</strong>：對於 Tile 內的每個像素，我們走訪排序好的清單，並利用<strong>體積渲染方程式</strong>計算最終顏色：</li>
             </ol>
-            
+
+            <div id="tile-demo" class="demo"></div>
+            <p class="demo-note">為了看得清楚，這裡只用 900 個高斯、一張小圖；步驟與真正的 GPU 實作相同。</p>
+
             <div style="background: var(--nord2); padding: 1.5rem; border-radius: 12px; margin: 1.5rem 0;">
                 <h4 style="margin-top: 0; color: var(--accent-blue);">混合的物理機制</h4>
                 <div class="math-block" id="math-alpha"></div>
@@ -182,15 +166,7 @@
                 </p>
             </div>
 
-            <div id="sorting-demo" class="demo-viewport">
-                <div class="controls">
-                    <div class="control-item">
-                        <label>渲染步驟 (從後到前)</label>
-                        <input type="range" id="render-step" min="0" max="5" step="1" value="5">
-                    </div>
-                    <p style="margin-top: 8px; margin-bottom: 0px; font-size: 0.8rem;" id="step-label">所有噴濺已渲染</p>
-                </div>
-            </div>
+            <div id="blending-demo" class="demo"></div>
         </section>
 
         <section id="optimization">
@@ -205,17 +181,10 @@
             <h3>B. 自適應密度控制 (Densification)</h3>
             <p>這是 3DGS 論文的核心貢獻。演算法會根據需要自動增加或減少高斯球：</p>
             
-            <div class="diagram-container">
+            <div class="diagram-container" id="density-cards">
                 <div class="diagram-card">
                     <h4>Clone (重建不足)</h4>
-                    <div class="diagram-visual">
-                        <div class="blob-shape blob-small"></div>
-                        <div class="arrow">→</div>
-                        <div style="display: flex; gap: 4px;">
-                            <div class="blob-shape blob-small"></div>
-                            <div class="blob-shape blob-small"></div>
-                        </div>
-                    </div>
+                    <div class="diagram-visual" data-scene="clone"></div>
                     <div class="diagram-desc">
                         當高斯球<strong>太小</strong>但誤差卻很大時，我們會<strong>複製 (Clone)</strong> 它來填補空缺。
                     </div>
@@ -223,19 +192,28 @@
 
                 <div class="diagram-card">
                     <h4>Split (重建過度)</h4>
-                    <div class="diagram-visual">
-                        <div class="blob-shape blob-large"></div>
-                        <div class="arrow">→</div>
-                        <div style="display: flex; gap: 8px; align-items: center;">
-                            <div class="blob-shape blob-medium"></div>
-                            <div class="blob-shape blob-medium"></div>
-                        </div>
-                    </div>
+                    <div class="diagram-visual" data-scene="split"></div>
                     <div class="diagram-desc">
                         當高斯球<strong>太大</strong>導致細節模糊時，我們會將其<strong>分割 (Split)</strong> 成多個精細小球。
                     </div>
                 </div>
+
+                <div class="diagram-card">
+                    <h4>Prune (刪除)</h4>
+                    <div class="diagram-visual" data-scene="prune"></div>
+                    <div class="diagram-desc">
+                        當高斯<strong>幾乎透明</strong>，或變得異常巨大時，我們會將它<strong>刪除 (Prune)</strong>，保持渲染速度與檔案大小。
+                    </div>
+                </div>
             </div>
+
+            <h3>C. 修剪 (Pruning)</h3>
+            <p>演算法會定期清理場景，移除幾乎透明（不透明度 α 趨近於零）的高斯，以及變得過大、「滲漏」到空曠處的高斯。這能維持渲染速度，也讓檔案大小保持在可控範圍。</p>
+
+            <h3>D. 看它訓練</h3>
+            <p>以下是在你的瀏覽器裡即時執行的訓練：梯度下降加上密度控制，從稀疏的種子開始擬合一張照片。</p>
+            <div id="training-demo" class="demo"></div>
+            <p class="demo-note">這是 2D 版本：一張照片、只用 L1 類的損失，因此能在瀏覽器裡跑。真正的 3DGS 用多張照片訓練 3D 高斯，並加上 D-SSIM，但參數更新與密度控制的邏輯相同。</p>
         </section>
 
         <section id="comparison">
@@ -318,9 +296,8 @@
                 <p style="font-size: 0.9rem;">像 <strong>nvblox</strong> 這樣的現代引擎可以即時顯示 TSDF 場，但它們使用的是 <strong>Ray Casting (光線投射)</strong> 技術。這僅是用於螢幕顯示——若要提取真正的幾何模型供其他軟體使用，仍需執行 <strong>Marching Cubes</strong>。</p>
             </div>
 
-            <div id="mesh-demo" class="demo-viewport">
-                <!-- Voxel Slice 展示 -->
-            </div>
+            <div id="mesh-demo" class="demo"></div>
+            <p class="demo-note">這裡的深度圖是從鴨子的幾何直接算出再加上雜訊，用來代替由高斯渲染出的深度。之後的 TSDF 融合與 Marching Cubes 都是真的在執行。</p>
         </section>
 
         <footer>

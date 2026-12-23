@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-An interactive, browser-based educational tutorial on **3D Gaussian Splatting (3DGS)** — a novel view synthesis technique. Features 6 Three.js interactive demos, KaTeX math rendering, and dual-language support (English + Traditional Chinese).
+An interactive, browser-based educational tutorial on **3D Gaussian Splatting (3DGS)** — a novel view synthesis technique. Features 10 interactive demos (Three.js and 2D canvas), KaTeX math rendering, and dual-language support (English + Traditional Chinese).
 
 ## Commands
 
@@ -32,7 +32,12 @@ Libraries (Three.js, KaTeX) are loaded via **importmap** in `index.html`/`index_
 - `server.js` — Vanilla Node.js HTTP server (port 8080), static file serving with MIME types
 - `src/main.js` — Entry point: dynamically imports demo modules, triggers KaTeX rendering
 - `src/style.css` — Nord color palette theme, responsive layout
-- `src/demos/*.js` — Each demo is a self-contained ES module exporting a `setup(container)` function that initializes a Three.js scene
+- `src/demos/*.js` — One self-contained ES module per demo
+- `src/lib/shell.js` — Demo frame shared by all demos: stage, side panel, step timeline, caption, controls, Three.js view, 2D canvas
+- `src/lib/duck.js` — The subject used everywhere (an SDF): ray-traced images, surface samples, Gaussians
+- `src/lib/SplatMesh.js` — Real-time 3DGS renderer (CPU depth sort, projection in the vertex shader)
+- `src/lib/fit2d.js` — 2D Gaussian training engine (analytic gradients, Adam, clone / split / prune)
+- `src/lib/gmath.js`, `src/lib/i18n.js` — Gaussian math helpers; `t(en, zh)` for strings inside demos
 
 ### Dual-Language Pages
 
@@ -40,14 +45,18 @@ Libraries (Three.js, KaTeX) are loaded via **importmap** in `index.html`/`index_
 
 ### Demo Pattern
 
-Each demo in `src/demos/` follows this convention:
 ```js
-export function setup(container) {
-  // Three.js scene setup, animation loop, cleanup
+export function initXxxDemo(containerId) {
+  const demo = createDemo(containerId, { side: true, height: 440 });
+  if (!demo) return;
+  // build the scene, add demo.slider() / demo.choice() / demo.timeline()
+  return demo.run((dt) => { /* update and draw */ }); // { start, stop }
 }
 ```
 
-Demos are registered in `src/main.js` and matched to `<div>` containers in the HTML by ID.
+The HTML only holds an empty `<div id="xxx-demo" class="demo"></div>`; `createDemo` builds the rest. Demos are registered in `demoInits` in `src/main.js`, created when they come near the viewport, and stopped when they leave it. `dt` is 0 until the stage is visible.
+
+Demos compute what they show with the real formulas. When something is simplified or stands in for real data, say so in the `.demo-note` below the demo. Text inside demos goes through `t(en, zh)`.
 
 ## Content Guidelines
 
